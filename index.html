@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mandarin Pattern Deck</title>
+<meta name="description" content="Mandarin sentence-pattern flashcards in five tiers, with spaced repetition.">
+<meta name="theme-color" content="#E8EEEB" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pattern Deck">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light}
+html,body{margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<style>
+:root{
+  --bg:#E8EEEB; --surface:#FBFCFB; --surface-2:#F0F5F2; --ink:#16201C; --ink-2:#4A5A53; --ink-3:#7A8A83;
+  --line:#CFDAD4; --accent:#15705A; --accent-soft:#D5EBE2; --accent-ink:#FFFFFF;
+  --again:#B3432E; --again-soft:#F6DED8; --hard:#9A6A12; --hard-soft:#F4E7CC; --easy:#15705A; --easy-soft:#D5EBE2;
+  --shadow:0 1px 2px rgba(20,40,32,.06),0 8px 28px rgba(20,40,32,.08);
+  --zh:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0F1513; --surface:#18211E; --surface-2:#1F2A26; --ink:#E3EBE7; --ink-2:#A2B4AC; --ink-3:#6F827A;
+  --line:#2C3A35; --accent:#4CC49A; --accent-soft:#1D3A30; --accent-ink:#0B1411;
+  --again:#E68069; --again-soft:#3E2520; --hard:#DDAE55; --hard-soft:#3A2F1A; --easy:#4CC49A; --easy-soft:#1D3A30;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0F1513; --surface:#18211E; --surface-2:#1F2A26; --ink:#E3EBE7; --ink-2:#A2B4AC; --ink-3:#6F827A;
+  --line:#2C3A35; --accent:#4CC49A; --accent-soft:#1D3A30; --accent-ink:#0B1411;
+  --again:#E68069; --again-soft:#3E2520; --hard:#DDAE55; --hard-soft:#3A2F1A; --easy:#4CC49A; --easy-soft:#1D3A30;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:20px 40px}
+.app{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand .seal{font-family:var(--zh);font-weight:700;font-size:26px;letter-spacing:.04em}
+.brand .name{font-weight:600;font-size:15px;color:var(--ink-2)}
+.tools{display:flex;align-items:center;gap:8px}
+.switch{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px 6px 8px;font-size:13px;font-weight:600}
+.switch .knob{width:30px;height:18px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.switch .knob::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.switch[aria-checked="true"] .knob{background:var(--accent)}
+.switch[aria-checked="true"] .knob::after{transform:translateX(12px)}
+details.settings{position:relative}
+details.settings summary{list-style:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+details.settings summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:12px;width:250px;display:flex;flex-direction:column;gap:10px;font-size:13px}
+.menu label{display:flex;gap:8px;align-items:center}
+.menu .sync{color:var(--ink-3);font-size:12px}
+.menu .keys{color:var(--ink-3);font-size:12px;border-top:1px solid var(--line);padding-top:8px}
+.btn-reset{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 10px;text-align:left}
+.btn-reset.arm{border-color:var(--again);color:var(--again);background:var(--again-soft)}
+
+/* tiers */
+.tiers{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tier{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 8px 9px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tier .num{font-family:var(--zh);font-weight:700;font-size:20px;line-height:1.1}
+.tier .lbl{font-size:11.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tier .bar{height:4px;border-radius:2px;background:var(--surface-2);overflow:hidden;margin-top:3px}
+.tier .bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.tier[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.tier[aria-pressed="true"] .bar{background:var(--surface)}
+.tier.locked{opacity:.55}
+.tier.locked .num::after{content:" ·";color:var(--ink-3)}
+.tier-info{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tier-info h1{font-size:19px;margin:0;font-weight:700;text-wrap:balance}
+.tier-info p{margin:2px 0 0;color:var(--ink-2);font-size:13.5px;max-width:60ch}
+.counts{display:flex;gap:12px;font-family:var(--mono);font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.counts b{color:var(--ink);font-weight:500}
+.lock-note{font-size:13px;color:var(--ink-2);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:10px 12px}
+
+/* modes */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.mode{border:0;background:transparent;border-radius:7px;padding:7px 6px;font-size:13px;font-weight:600;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.mode small{font-weight:500;font-size:11px;color:var(--ink-3)}
+.mode[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+/* card */
+.stage{perspective:1400px}
+.card{display:grid;transition:transform .45s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d;cursor:pointer;border-radius:18px}
+.card.flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px 20px;min-height:280px;display:flex;flex-direction:column;gap:14px}
+.face.back{transform:rotateY(180deg)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+.reg{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.zh-big{font-family:var(--zh);font-weight:500;font-size:clamp(24px,6.4vw,34px);line-height:1.45;letter-spacing:.02em;text-wrap:balance}
+.zh-small{font-family:var(--zh);font-size:18px;line-height:1.5}
+.py{color:var(--accent);font-size:15px;font-weight:500}
+.py.small{font-size:13.5px}
+.en-big{font-size:clamp(20px,5vw,25px);font-weight:600;line-height:1.35;text-wrap:balance}
+.en-small{font-size:14.5px;color:var(--ink-2)}
+.hint{font-size:12px;color:var(--ink-3);text-align:center}
+.pattern{background:var(--surface-2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.pattern .p{font-family:var(--zh);font-weight:700;font-size:15px}
+.pattern .n{font-size:13px;color:var(--ink-2)}
+.row{display:flex;align-items:flex-start;gap:10px}
+.row > div{flex:1;min-width:0}
+.say{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface-2);display:grid;place-items:center;color:var(--accent)}
+.say:hover{border-color:var(--accent)}
+.say svg{width:16px;height:16px}
+.hide-py .py{display:none}
+
+/* actions */
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.actions.one{grid-template-columns:1fr}
+.act{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 8px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+.act small{font-weight:500;font-size:11.5px;color:var(--ink-3);font-family:var(--mono)}
+.act.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.act.again{color:var(--again);background:var(--again-soft);border-color:transparent}
+.act.hard{color:var(--hard);background:var(--hard-soft);border-color:transparent}
+.act.easy{color:var(--easy);background:var(--easy-soft);border-color:transparent}
+.act:disabled{opacity:.45;cursor:default}
+
+/* build */
+.build{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.slot{min-height:64px;border:1.5px dashed var(--line);border-radius:12px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.slot.ok{border-style:solid;border-color:var(--easy);background:var(--easy-soft)}
+.slot.bad{border-style:solid;border-color:var(--again);background:var(--again-soft)}
+.bank{display:flex;flex-wrap:wrap;gap:6px}
+.tile{font-family:var(--zh);font-size:18px;border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:5px 11px;line-height:1.4}
+.tile:hover{border-color:var(--accent)}
+.tile.used{visibility:hidden}
+.slot .tile{background:var(--surface)}
+.answer{display:flex;flex-direction:column;gap:6px}
+.answer .verdict{font-weight:700;font-size:14px}
+.verdict.ok{color:var(--easy)} .verdict.bad{color:var(--again)}
+
+/* done */
+.done{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:26px 22px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.done h2{margin:0;font-size:20px}
+.done p{margin:0;color:var(--ink-2)}
+.done .btns{display:flex;gap:8px;flex-wrap:wrap}
+.done .act{padding:10px 16px}
+.foot{font-size:12px;color:var(--ink-3);text-align:center}
+
+@media (max-width:460px){
+  .tier{padding:7px 6px 8px}
+  .tier .lbl{font-size:10.5px}
+  .face,.build{padding:16px 16px 18px}
+}
+@media (prefers-reduced-motion:reduce){.card,.switch .knob,.switch .knob::after{transition:none}}
+.row-btns{display:flex;gap:6px}.row-btns .btn-reset{flex:1;text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><span class="seal" lang="zh-CN">句型</span><span class="name">Pattern Deck</span></div>
+    <div class="tools">
+      <button class="switch" id="pyToggle" role="switch" aria-checked="true" title="Toggle pinyin (P)"><span class="knob"></span>Pinyin</button>
+      <details class="settings" id="settings">
+        <summary>Settings</summary>
+        <div class="menu">
+          <label><input type="checkbox" id="unlockAll"> Unlock all tiers</label>
+          <button class="btn-reset" id="resetBtn">Reset all progress</button>
+          <div class="row-btns"><button class="btn-reset" id="exportBtn">Export progress</button><button class="btn-reset" id="importBtn">Import</button></div>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+          <div class="sync" id="syncNote">Progress is saved in this browser. Export it to move it to another device.</div>
+          <div class="keys">Keys: Space flips · 1 Again · 2 Hard · 3 Easy · P pinyin · S speak</div>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <nav class="tiers" id="tiers" aria-label="Difficulty tiers"></nav>
+
+  <section class="tier-info">
+    <div><h1 id="tierTitle"></h1><p id="tierDesc"></p></div>
+    <div class="counts" id="counts"></div>
+  </section>
+
+  <div class="modes" id="modes" role="group" aria-label="Practice mode">
+    <button class="mode" data-mode="read">Read<small>中 → EN</small></button>
+    <button class="mode" data-mode="say">Produce<small>EN → 中</small></button>
+    <button class="mode" data-mode="build">Build<small>order the words</small></button>
+  </div>
+
+  <main id="main"></main>
+  <p class="foot">Tiers unlock when 12 of 15 cards in the previous tier are solid (reviewed and rated Easy).</p>
+</div>
+
+<script>
+const TIERS = [
+ {zh:"一",name:"Core structures",short:"Core",desc:"把, 被, 比, 是…的, 了/过/着 and the complements that hold everyday sentences together."},
+ {zh:"二",name:"Connectors",short:"Connect",desc:"Paired conjunctions that link two clauses: 虽然…但是, 即使…也, 只有…才."},
+ {zh:"三",name:"Abstract framing",short:"Framing",desc:"Phrases for perspective, reasons and emphasis: 对…来说, 之所以…是因为, 在…方面."},
+ {zh:"四",name:"Formal register",short:"Formal",desc:"Written and work register: 鉴于, 就…而言, 与其…不如, 以…为主."},
+ {zh:"五",name:"Nuance",short:"Nuance",desc:"Adverbs that carry attitude (反而, 何况, 未必, 难免) and chengyu used in context."}
+];
+// [zh with | between build tiles, pinyin, english, pattern, note, register]
+const RAW = [
+[
+["我|把钥匙|忘在|家里了。","Wǒ bǎ yàoshi wàng zài jiā li le.","I left my keys at home.","把 + object + verb + result","把 moves the object before the verb when something is done to it.","neutral"],
+["我的自行车|被人|偷了。","Wǒ de zìxíngchē bèi rén tōu le.","My bike got stolen.","A 被 (agent) + verb","被 marks the passive, usually for something unwelcome.","neutral"],
+["他|比我|高|一点儿。","Tā bǐ wǒ gāo yìdiǎnr.","He's a little taller than me.","A 比 B + adj + amount","The amount (一点儿, 多了, 三岁) goes after the adjective, never before it.","neutral"],
+["这家店|没有|那家|那么贵。","Zhè jiā diàn méiyǒu nà jiā nàme guì.","This shop isn't as expensive as that one.","A 没有 B 那么 + adj","The usual negative of 比. 不比 is only for contradicting someone.","neutral"],
+["我|是|去年|来英国的。","Wǒ shì qùnián lái Yīngguó de.","I came to the UK last year.","是 … 的 (focus)","Highlights when, where or how a past event happened.","spoken"],
+["你|是|怎么|知道的？","Nǐ shì zěnme zhīdào de?","How did you find out?","是 … 的 (focus)","Asks about the manner of something already done.","spoken"],
+["我去过北京，|但是|没去过|上海。","Wǒ qù guo Běijīng, dànshì méi qù guo Shànghǎi.","I've been to Beijing, but never to Shanghai.","verb + 过 (experience)","过 means you have ever done it. Negate with 没…过, not 不.","neutral"],
+["门|开着，|灯|也亮着。","Mén kāizhe, dēng yě liàngzhe.","The door is open and the lights are on too.","verb + 着 (ongoing state)","着 describes a state that continues, not a single action.","neutral"],
+["他|说得|很快，|我|听不懂。","Tā shuō de hěn kuài, wǒ tīng bu dǒng.","He talks so fast I can't understand him.","verb + 得 + degree","得 introduces how well or how fast. 听不懂 means you can't manage to understand.","spoken"],
+["我|一到家|就|给你|打电话。","Wǒ yí dào jiā jiù gěi nǐ dǎ diànhuà.","I'll call you as soon as I get home.","一 A 就 B","B happens right after A.","spoken"],
+["天气|越来越|冷了。","Tiānqì yuè lái yuè lěng le.","It's getting colder and colder.","越来越 + adj","Gradual change over time. The final 了 marks the change.","neutral"],
+["妈妈|让我|早点儿|睡觉。","Māma ràng wǒ zǎo diǎnr shuìjiào.","Mum told me to go to bed earlier.","A 让 B + verb","让 means make, let or tell someone to do something.","spoken"],
+["我|已经|吃了|三个了。","Wǒ yǐjīng chī le sān ge le.","I've already eaten three (so far).","verb + 了 + amount + 了","The second 了 means the count is still going up.","spoken"],
+["请|把这封信|交给他。","Qǐng bǎ zhè fēng xìn jiāo gěi tā.","Please give this letter to him.","把 + O + verb + 给 + person","Handing something over is a classic 把 sentence.","neutral"],
+["这本书|我|看完了。","Zhè běn shū wǒ kàn wán le.","I've finished reading this book.","Topic first, then comment","Put the thing you're talking about first. 完 means finished.","spoken"]
+],[
+["虽然|很累，|但是|我|很开心。","Suīrán hěn lèi, dànshì wǒ hěn kāixīn.","I'm tired, but I'm happy.","虽然 A，但是 B","Chinese keeps both halves; English usually drops one.","neutral"],
+["他|不但|会说中文，|而且|说得很地道。","Tā búdàn huì shuō Zhōngwén, érqiě shuō de hěn dìdao.","He doesn't just speak Chinese, he speaks it like a native.","不但 A，而且 B","B goes further than A. 地道 means authentic.","neutral"],
+["即使|下雨，|我们|也要去。","Jíshǐ xià yǔ, wǒmen yě yào qù.","Even if it rains, we're still going.","即使 A，也 B","A hypothetical that won't change the result.","neutral"],
+["既然|你已经|决定了，|我|就不说什么了。","Jìrán nǐ yǐjīng juédìng le, wǒ jiù bù shuō shénme le.","Since you've already decided, I won't say anything else.","既然 A，就 B","A is already a fact, and B follows from it.","neutral"],
+["只要|你努力，|就|一定能|学好。","Zhǐyào nǐ nǔlì, jiù yídìng néng xué hǎo.","As long as you work hard, you'll get it.","只要 A，就 B","A is enough to get B.","neutral"],
+["只有|多练习，|才能|说得流利。","Zhǐyǒu duō liànxí, cái néng shuō de liúlì.","You can only become fluent by practising a lot.","只有 A，才 B","A is the only way to B. Pairs with 才, not 就.","neutral"],
+["如果|明天有空，|我们|就去|看电影吧。","Rúguǒ míngtiān yǒu kòng, wǒmen jiù qù kàn diànyǐng ba.","If we're free tomorrow, let's see a film.","如果 A，就 B","Plain \"if\". 就 marks the result.","neutral"],
+["因为|堵车，|所以|我迟到了。","Yīnwèi dǔchē, suǒyǐ wǒ chídào le.","I was late because of the traffic.","因为 A，所以 B","The cause comes first in Chinese.","neutral"],
+["不管|多忙，|他|每天|都锻炼。","Bùguǎn duō máng, tā měitiān dōu duànliàn.","However busy he is, he exercises every day.","不管 A，都 B","A needs a question word or options; B holds regardless.","spoken"],
+["他|一边|吃饭，|一边|看手机。","Tā yìbiān chīfàn, yìbiān kàn shǒujī.","He looks at his phone while he eats.","一边 A，一边 B","Two actions at once by the same person.","neutral"],
+["我们|要么|今天去，|要么|就别去了。","Wǒmen yàome jīntiān qù, yàome jiù bié qù le.","Either we go today or we don't go at all.","要么 A，要么 B","Two options; pick one.","spoken"],
+["除了咖啡|以外，|我|什么都|不喝。","Chúle kāfēi yǐwài, wǒ shénme dōu bù hē.","I don't drink anything except coffee.","除了 A 以外，都 / 也","With 都 it means except. With 也 or 还 it means besides.","neutral"],
+["我|宁可|走路，|也不想|挤地铁。","Wǒ nìngkě zǒulù, yě bù xiǎng jǐ dìtiě.","I'd rather walk than squeeze onto the Tube.","宁可 A，也不 B","Choosing the lesser of two bad options.","neutral"],
+["他|不是|不想来，|而是|没时间。","Tā bú shì bù xiǎng lái, ér shì méi shíjiān.","It's not that he doesn't want to come; he just doesn't have time.","不是 A，而是 B","Corrects a wrong assumption.","neutral"],
+["先|把作业|写完，|然后|再出去玩。","Xiān bǎ zuòyè xiě wán, ránhòu zài chūqu wán.","Finish your homework first, then go out and play.","先 A，然后再 B","Sequencing. 再 here means then, not again.","spoken"]
+],[
+["对我来说，|时间|比钱|更重要。","Duì wǒ lái shuō, shíjiān bǐ qián gèng zhòngyào.","For me, time matters more than money.","对 X 来说","Frames a statement from someone's point of view.","neutral"],
+["从长远|来看，|这个决定|是对的。","Cóng chángyuǎn lái kàn, zhège juédìng shì duì de.","In the long run, it was the right decision.","从 X 来看","Judges something through a lens: time, data, history.","neutral"],
+["从技术的|角度看，|这个方案|行不通。","Cóng jìshù de jiǎodù kàn, zhège fāng'àn xíng bu tōng.","From a technical standpoint, this plan won't work.","从 X 的角度看","Names the angle you're judging from. 行不通 means it won't work.","neutral"],
+["我之所以|学中文，|是因为|想跟家人|多交流。","Wǒ zhīsuǒyǐ xué Zhōngwén, shì yīnwèi xiǎng gēn jiārén duō jiāoliú.","The reason I'm learning Chinese is that I want to talk more with my family.","之所以 A，是因为 B","Result first, then the reason. Sounds considered.","neutral"],
+["在性能|方面，|新版本|有了|很大的提高。","Zài xìngnéng fāngmiàn, xīn bǎnběn yǒu le hěn dà de tígāo.","Performance-wise, the new version is much better.","在 X 方面","\"In terms of X.\" Common in work talk.","neutral"],
+["关于|这个问题，|我们|下次|再讨论。","Guānyú zhège wèntí, wǒmen xià cì zài tǎolùn.","Let's discuss this issue next time.","关于 X，…","Introduces the topic up front.","neutral"],
+["随着|经济的发展，|人们的生活|越来越好。","Suízhe jīngjì de fāzhǎn, rénmen de shēnghuó yuè lái yuè hǎo.","As the economy grows, people's lives keep getting better.","随着 X，…","One change drives another.","written"],
+["问题的|关键|在于|沟通。","Wèntí de guānjiàn zàiyú gōutōng.","The crux of the problem is communication.","X 的关键在于 Y","Points to the core of an issue.","written"],
+["这|在很大程度上|取决于|你自己。","Zhè zài hěn dà chéngdù shang qǔjué yú nǐ zìjǐ.","That depends largely on you.","在很大程度上 · 取决于","\"To a large extent\" plus \"depends on\".","written"],
+["总的来说，|这次旅行|很顺利。","Zǒng de lái shuō, zhè cì lǚxíng hěn shùnlì.","Overall, the trip went smoothly.","总的来说","Wraps up with a summary judgement.","neutral"],
+["换句话说，|我们|得|重新开始。","Huàn jù huà shuō, wǒmen děi chóngxīn kāishǐ.","In other words, we have to start over.","换句话说","Restates the point more plainly.","neutral"],
+["说实话，|我|对这个结果|不太满意。","Shuō shíhuà, wǒ duì zhège jiéguǒ bú tài mǎnyì.","To be honest, I'm not very happy with the result.","说实话 · 对 X 满意","Softens a frank opinion. 对 marks what you're satisfied with.","spoken"],
+["这个问题|值得|我们|认真考虑。","Zhège wèntí zhíde wǒmen rènzhēn kǎolǜ.","This question deserves our serious consideration.","X 值得 (someone) + verb","\"Worth doing.\" The doer can sit between 值得 and the verb.","neutral"],
+["一方面|我想换工作，|另一方面|又怕风险太大。","Yì fāngmiàn wǒ xiǎng huàn gōngzuò, lìng yì fāngmiàn yòu pà fēngxiǎn tài dà.","On one hand I want to change jobs; on the other, I'm worried it's too risky.","一方面 A，另一方面 B","Weighs two sides. 又 adds the contrast.","neutral"],
+["根据|我的经验，|这种事|急不得。","Gēnjù wǒ de jīngyàn, zhè zhǒng shì jí bu de.","In my experience, you can't rush this sort of thing.","根据 X · verb + 不得","根据 means based on. 急不得 means it mustn't be rushed.","neutral"]
+],[
+["鉴于|目前的情况，|会议|推迟到|下周。","Jiànyú mùqián de qíngkuàng, huìyì tuīchí dào xià zhōu.","In view of the current situation, the meeting is postponed to next week.","鉴于 X，…","Formal \"given that\". Emails, notices, announcements.","written"],
+["就成本|而言，|这个方案|更合理。","Jiù chéngběn ér yán, zhège fāng'àn gèng hélǐ.","In terms of cost, this plan makes more sense.","就 X 而言","Formal version of 对 X 来说 or 在 X 方面.","written"],
+["与其|抱怨，|不如|想办法|解决。","Yǔqí bàoyuàn, bùrú xiǎng bànfǎ jiějué.","Rather than complain, better to find a way to fix it.","与其 A，不如 B","B is the better choice. Also heard in speech.","neutral"],
+["这门课|以|口语练习|为主。","Zhè mén kè yǐ kǒuyǔ liànxí wéi zhǔ.","This course is mainly speaking practice.","以 X 为主","\"Takes X as the main thing.\" Compare 以 X 为例, 以 X 为准.","written"],
+["由于|时间有限，|我|只讲|三点。","Yóuyú shíjiān yǒuxiàn, wǒ zhǐ jiǎng sān diǎn.","Since time is limited, I'll cover just three points.","由于 X，…","More formal than 因为, and often used without 所以.","written"],
+["为了|提高效率，|我们|决定|改变流程。","Wèile tígāo xiàolǜ, wǒmen juédìng gǎibiàn liúchéng.","To improve efficiency, we decided to change the process.","为了 X，…","States the purpose first.","neutral"],
+["这个项目的成功|离不开|大家的|努力。","Zhège xiàngmù de chénggōng lí bu kāi dàjiā de nǔlì.","This project couldn't have succeeded without everyone's effort.","X 离不开 Y","\"X can't do without Y.\" Standard in thanks and speeches.","written"],
+["该政策|旨在|减少|污染。","Gāi zhèngcè zhǐzài jiǎnshǎo wūrǎn.","The policy aims to reduce pollution.","该 X · 旨在","该 means \"the said\". 旨在 means aims to.","written"],
+["此外，|我们|还需要|考虑|用户体验。","Cǐwài, wǒmen hái xūyào kǎolǜ yònghù tǐyàn.","In addition, we also need to consider the user experience.","此外，…","Formal \"besides\" or \"furthermore\".","written"],
+["据报道，|房价|今年|上涨了|百分之五。","Jù bàodào, fángjià jīnnián shàngzhǎng le bǎi fēn zhī wǔ.","According to reports, house prices rose five percent this year.","据 X","\"According to X.\" Also 据说, 据统计.","written"],
+["作为|负责人，|他|应该|承担责任。","Zuòwéi fùzérén, tā yīnggāi chéngdān zérèn.","As the person in charge, he should take responsibility.","作为 X，…","\"In the role of X.\"","neutral"],
+["通过|这次合作，|双方|加深了|了解。","Tōngguò zhè cì hézuò, shuāngfāng jiāshēn le liǎojiě.","Through this collaboration, both sides came to understand each other better.","通过 X，…","\"By means of X.\"","written"],
+["无论|结果如何，|我们|都应该|接受。","Wúlùn jiéguǒ rúhé, wǒmen dōu yīnggāi jiēshòu.","Whatever the outcome, we should accept it.","无论 X 如何，都…","Formal 不管. 如何 means 怎么样.","written"],
+["在此基础上，|我们|提出了|新的建议。","Zài cǐ jīchǔ shang, wǒmen tíchū le xīn de jiànyì.","Building on this, we put forward new proposals.","在此基础上","\"On this basis.\" 此 means 这.","written"],
+["这一问题|有待|进一步|研究。","Zhè yī wèntí yǒudài jìnyíbù yánjiū.","This issue needs further study.","有待 + verb","\"Remains to be done.\" 这一 means this particular.","written"]
+],[
+["我以为|他会生气，|他|反而|笑了。","Wǒ yǐwéi tā huì shēngqì, tā fǎn'ér xiào le.","I thought he'd get angry, but he laughed instead.","A，反而 B","B is the opposite of what you'd expect. 以为 means wrongly thought.","neutral"],
+["这道题|连老师|都不会，|何况|学生呢？","Zhè dào tí lián lǎoshī dōu bú huì, hékuàng xuésheng ne?","Even the teacher can't solve this, let alone the students.","连 A 都…，何况 B","\"Even A…, let alone B.\"","neutral"],
+["贵的东西|未必|好。","Guì de dōngxi wèibì hǎo.","Expensive things aren't necessarily good.","未必","\"Not necessarily.\" Softer than 不.","neutral"],
+["刚开始工作，|犯错|是|难免的。","Gāng kāishǐ gōngzuò, fàn cuò shì nánmiǎn de.","When you've just started a job, mistakes are inevitable.","… 是难免的","\"Hard to avoid.\" A reassuring tone.","neutral"],
+["他说的话，|我|怎么也|想不起来了。","Tā shuō de huà, wǒ zěnme yě xiǎng bu qǐlái le.","I can't for the life of me remember what he said.","怎么也 + negative","\"No matter how hard I try…\"","spoken"],
+["别怪他了，|他|毕竟|还是个孩子。","Bié guài tā le, tā bìjìng hái shì ge háizi.","Don't blame him. He's still a kid, after all.","毕竟","\"After all.\" Gives the overriding reason.","neutral"],
+["我|差点儿|错过了|飞机。","Wǒ chàdiǎnr cuòguò le fēijī.","I nearly missed my flight.","差点儿 + verb","\"Almost\", for something that didn't happen.","spoken"],
+["他|居然|一句话都没说|就走了。","Tā jūrán yí jù huà dōu méi shuō jiù zǒu le.","He actually left without saying a word.","居然","Surprise. 一…都没 means not even one.","spoken"],
+["这件事|说起来|容易，|做起来|难。","Zhè jiàn shì shuō qǐlái róngyì, zuò qǐlái nán.","That's easier said than done.","verb + 起来 + adj","\"When it comes to doing it…\" 看起来 and 听起来 work the same way.","spoken"],
+["学语言|要|循序渐进，|不能|急于求成。","Xué yǔyán yào xúnxù-jiànjìn, bù néng jíyú qiú chéng.","Learning a language takes steady steps; you can't expect quick results.","成语 · 循序渐进 · 急于求成","Two chengyu about pace, often used together.","written"],
+["他|做事|总是|半途而废。","Tā zuòshì zǒngshì bàntú ér fèi.","He always gives up halfway.","成语 · 半途而废","\"Quit halfway down the road.\" Works as a predicate.","neutral"],
+["这个办法|可以说是|一举两得。","Zhège bànfǎ kěyǐ shuō shì yì jǔ liǎng dé.","You could say this approach kills two birds with one stone.","可以说是 + 成语","可以说是 softens a strong claim.","neutral"],
+["我|倒是|想去，|就是|没时间。","Wǒ dàoshi xiǎng qù, jiùshì méi shíjiān.","I'd actually like to go; it's just that I don't have time.","倒是 A，就是 B","Concedes A, then gives the catch.","spoken"],
+["事到如今，|后悔|也|没用了。","Shì dào rújīn, hòuhuǐ yě méi yòng le.","At this point, there's no use regretting it.","事到如今","\"Now that things have come to this.\"","neutral"],
+["难怪|他这么累，|原来|昨晚|加班了。","Nánguài tā zhème lèi, yuánlái zuówǎn jiābān le.","No wonder he's so tired. It turns out he worked late last night.","难怪 A，原来 B","难怪 means no wonder. 原来 means so that's why.","spoken"]
+]];
+const CARDS = [];
+RAW.forEach((list,t)=>list.forEach((c,i)=>{
+  const tiles=c[0].split("|"); const zh=tiles.join("");
+  CARDS.push({id:`t${t+1}-${String(i+1).padStart(2,"0")}`,tier:t+1,zh,tiles,py:c[1],en:c[2],pat:c[3],note:c[4],reg:c[5]});
+}));
+const BY_ID = Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const DAY=864e5, MIN=6e4, INT=[0,1,3,7,16,35], SOLID=2, UNLOCK=12;
+
+/* ---------- state + persistence ---------- */
+const LS_KEY="pattern-deck-v1";
+let S = {v:1,updatedAt:0,cards:{},settings:{pinyin:true,mode:"read",tier:1,unlockAll:false}};
+function merge(d){ if(!d||typeof d!=="object") return; S={v:1,updatedAt:d.updatedAt||0,cards:{...(d.cards||{})},settings:{...S.settings,...(d.settings||{})}}; }
+try{ const raw=localStorage.getItem(LS_KEY); if(raw) merge(JSON.parse(raw)); }catch(e){}
+
+function save(){
+  S.updatedAt=Date.now();
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){ setSync("This browser is blocking storage, so progress won't be kept."); }
+}
+function setSync(t){ document.getElementById("syncNote").textContent=t; }
+function exportProgress(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="pattern-deck-progress-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function importProgress(file){
+  const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d||typeof d.cards!=="object") throw 0; merge(d); save(); startSession(); renderAll(); setSync("Progress imported"); }catch(e){ setSync("That file isn't a Pattern Deck progress file."); } };
+  r.readAsText(file);
+}
+
+/* ---------- scheduling ---------- */
+const cs = id => S.cards[id] || {b:0,due:0,n:0,l:0};
+const tierCards = t => CARDS.filter(c=>c.tier===t);
+function tierStats(t){
+  const now=Date.now(); let due=0,fresh=0,solid=0;
+  tierCards(t).forEach(c=>{const s=cs(c.id); if(!s.n) fresh++; else if(s.due<=now) due++; if(s.b>=SOLID) solid++;});
+  return {due,fresh,solid};
+}
+function unlocked(t){ return t===1 || S.settings.unlockAll || tierStats(t-1).solid>=UNLOCK; }
+function preview(id,g){
+  const s=cs(id), isNew=!s.n;
+  if(g==="again") return {b:0,delay:MIN};
+  if(g==="hard"){ const b=Math.max(1,s.b); return {b,delay:INT[b]*DAY/2}; }
+  const b=isNew?2:Math.min(5,s.b+1); return {b,delay:INT[b]*DAY};
+}
+function fmt(ms){ if(ms<60*MIN) return Math.round(ms/MIN)+" min"; if(ms<DAY) return Math.round(ms/(60*MIN))+" h"; return Math.round(ms/DAY)+" d"; }
+function grade(id,g){
+  const s={...cs(id)}, p=preview(id,g);
+  s.b=p.b; s.due=Date.now()+p.delay; s.n=(s.n||0)+1; if(g==="again") s.l=(s.l||0)+1;
+  S.cards[id]=s; save();
+}
+
+/* ---------- session ---------- */
+let Q=[], qi=0, flipped=false, cram=false, B=null;
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function startSession(forceAll){
+  const t=S.settings.tier, now=Date.now(), list=tierCards(t);
+  cram=!!forceAll;
+  if(forceAll){ Q=shuffle(list.map(c=>c.id)); }
+  else{
+    const due=list.filter(c=>{const s=cs(c.id);return s.n&&s.due<=now;}).sort((a,b)=>cs(a.id).due-cs(b.id).due);
+    const fresh=list.filter(c=>!cs(c.id).n);
+    Q=[...due,...fresh].map(c=>c.id);
+  }
+  qi=0; flipped=false; B=null;
+}
+function current(){ return qi<Q.length ? BY_ID[Q[qi]] : null; }
+function advance(g){
+  const c=current(); if(!c) return;
+  grade(c.id,g);
+  if(g==="again"){ Q.splice(Math.min(qi+4,Q.length),0,c.id); }
+  qi++; flipped=false; B=null;
+  renderAll();
+}
+
+/* ---------- audio ---------- */
+const canSpeak = "speechSynthesis" in window && typeof SpeechSynthesisUtterance!=="undefined";
+function speak(text){
+  if(!canSpeak) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text); u.lang="zh-CN"; u.rate=.9;
+    const v=speechSynthesis.getVoices().find(v=>/zh[-_]CN/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^zh/i.test(v.lang));
+    if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+/* ---------- rendering ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+function renderTiers(){
+  $("tiers").innerHTML=TIERS.map((T,i)=>{
+    const t=i+1, st=tierStats(t), open=unlocked(t);
+    return `<button class="tier${open?"":" locked"}" data-tier="${t}" aria-pressed="${S.settings.tier===t}" title="${esc(T.name)}${open?"":" (locked)"}">
+      <span class="num" lang="zh-CN">${T.zh}</span><span class="lbl">${T.short}</span>
+      <span class="bar"><i style="width:${Math.round(st.solid/15*100)}%"></i></span></button>`;
+  }).join("");
+  const T=TIERS[S.settings.tier-1], st=tierStats(S.settings.tier);
+  $("tierTitle").textContent=`${T.zh} · ${T.name}`;
+  $("tierDesc").textContent=T.desc;
+  $("counts").innerHTML=`<span>Due <b>${st.due}</b></span><span>New <b>${st.fresh}</b></span><span>Solid <b>${st.solid}</b>/15</span>`;
+}
+function renderModes(){
+  document.querySelectorAll(".mode").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===S.settings.mode));
+  $("pyToggle").setAttribute("aria-checked",S.settings.pinyin);
+  $("app").classList.toggle("hide-py",!S.settings.pinyin);
+  $("unlockAll").checked=!!S.settings.unlockAll;
+}
+function zhBlock(c,big){
+  return `<div class="row"><div><div class="${big?"zh-big":"zh-small"}" lang="zh-CN">${esc(c.zh)}</div><div class="py${big?"":" small"}">${esc(c.py)}</div></div>${canSpeak?`<button class="say" data-say="${c.id}" aria-label="Play audio">${SPK}</button>`:""}</div>`;
+}
+function patBlock(c){ return `<div class="pattern"><span class="p" lang="zh-CN">${esc(c.pat)}</span><span class="n">${esc(c.note)}</span></div>`; }
+function metaRow(c,label){
+  const remaining=Q.length-qi;
+  return `<div class="meta"><span>${label} · ${remaining} left${cram?" · practice":""}</span><span class="reg">${c.reg}</span></div>`;
+}
+function renderMain(){
+  const m=$("main"), t=S.settings.tier;
+  if(!unlocked(t)){
+    const prev=tierStats(t-1).solid;
+    m.innerHTML=`<div class="lock-note">This tier opens when ${UNLOCK} of 15 cards in tier ${TIERS[t-2].zh} are solid. You're at ${prev}. You can also turn on <b>Unlock all tiers</b> in Settings.</div>`;
+    return;
+  }
+  const c=current();
+  if(!c){ renderDone(m); return; }
+  if(S.settings.mode==="build"){ renderBuild(m,c); return; }
+  const read=S.settings.mode==="read";
+  const front = read
+    ? `${metaRow(c,"Read")}<div class="body">${zhBlock(c,true)}</div><div class="hint">Tap the card or press Space to see the English</div>`
+    : `${metaRow(c,"Produce")}<div class="body"><div class="en-big">${esc(c.en)}</div></div><div class="hint">Say it in Chinese out loud, then flip to check</div>`;
+  const back = read
+    ? `${metaRow(c,"Read")}<div class="body"><div class="en-big">${esc(c.en)}</div>${zhBlock(c,false)}</div>${patBlock(c)}`
+    : `${metaRow(c,"Produce")}<div class="body">${zhBlock(c,true)}<div class="en-small">${esc(c.en)}</div></div>${patBlock(c)}`;
+  const acts = flipped
+    ? `<div class="actions">${["again","hard","easy"].map((g,i)=>`<button class="act ${g}" data-grade="${g}">${g[0].toUpperCase()+g.slice(1)}<small>${i+1} · ${fmt(preview(c.id,g).delay)}</small></button>`).join("")}</div>`
+    : `<div class="actions one"><button class="act primary" id="flipBtn">Show answer<small style="color:inherit;opacity:.75">Space</small></button></div>`;
+  m.innerHTML=`<div class="stage"><div class="card${flipped?" flipped":""}" id="card" role="button" tabindex="0" aria-label="Flashcard, ${flipped?"showing answer":"showing prompt"}">
+    <div class="face front" aria-hidden="${flipped}">${front}</div><div class="face back" aria-hidden="${!flipped}">${back}</div></div></div>
+    <div style="height:14px"></div>${acts}`;
+}
+function renderBuild(m,c){
+  if(!B||B.id!==c.id){
+    const tiles=c.tiles.slice(); const last=tiles.length-1;
+    const end=(tiles[last].match(/[。？！]$/)||[""])[0]; tiles[last]=tiles[last].replace(/[。？！]$/,"");
+    let order=shuffle(tiles.map((_,i)=>i)); let tries=0;
+    while(tiles.length>2&&order.every((v,i)=>v===i)&&tries++<10) order=shuffle(order);
+    B={id:c.id,tiles,end,order,picked:[],checked:null};
+  }
+  const slotCls=B.checked===null?"":(B.checked?"ok":"bad");
+  const slot=B.picked.map((ti,k)=>`<button class="tile" data-unpick="${k}" lang="zh-CN" ${B.checked!==null?"disabled":""}>${esc(B.tiles[ti])}</button>`).join("");
+  const bank=B.order.map(ti=>`<button class="tile${B.picked.includes(ti)?" used":""}" data-pick="${ti}" lang="zh-CN" ${B.checked!==null?"disabled":""}>${esc(B.tiles[ti])}</button>`).join("");
+  let foot;
+  if(B.checked===null){
+    const full=B.picked.length===B.tiles.length;
+    foot=`<div class="actions"><button class="act" id="clearBtn" ${B.picked.length?"":"disabled"}>Clear</button><button class="act" id="giveBtn">Show me</button><button class="act primary" id="checkBtn" ${full?"":"disabled"}>Check</button></div>`;
+  }else{
+    foot=`<div class="actions one"><button class="act primary" id="nextBtn">Next<small style="color:inherit;opacity:.75">${B.checked?"Rated Easy":"Rated Again"} · Space</small></button></div>`;
+  }
+  const answer = B.checked===null ? "" : `<div class="answer"><span class="verdict ${B.checked?"ok":"bad"}">${B.checked?"Correct":"Correct order:"}</span>${zhBlock(c,false)}${patBlock(c)}</div>`;
+  m.innerHTML=`<div class="build">${metaRow(c,"Build")}<div class="en-big">${esc(c.en)}</div>
+    <div class="slot ${slotCls}" aria-label="Your sentence">${slot||`<span class="hint" style="align-self:center;margin:auto">Tap the pieces in order</span>`}</div>
+    ${B.checked===null?`<div class="bank">${bank}</div>`:""}${answer}</div><div style="height:14px"></div>${foot}`;
+}
+function renderDone(m){
+  const t=S.settings.tier, list=tierCards(t), now=Date.now();
+  const next=list.map(c=>cs(c.id)).filter(s=>s.n&&s.due>now).map(s=>s.due).sort((a,b)=>a-b)[0];
+  const nt=t<5&&unlocked(t+1)?t+1:null;
+  m.innerHTML=`<div class="done"><h2>${cram?"Practice round finished":"Nothing due in this tier"}</h2>
+    <p>${next?`Next review in ${fmt(next-now)}. `:""}${tierStats(t).solid} of 15 cards are solid.</p>
+    <div class="btns"><button class="act primary" id="cramBtn">Practise all 15 anyway</button>${nt?`<button class="act" data-tier="${nt}">Go to tier ${TIERS[nt-1].zh}</button>`:""}</div></div>`;
+}
+function renderAll(){ renderTiers(); renderModes(); renderMain(); }
+
+/* ---------- events ---------- */
+function flip(){ if(S.settings.mode==="build"||!current()) return; flipped=!flipped; renderMain(); }
+document.addEventListener("click",e=>{
+  const el=e.target.closest("button,[data-tier],#card"); if(!el) return;
+  if(el.dataset.say){ e.stopPropagation(); speak(BY_ID[el.dataset.say].zh); return; }
+  if(el.dataset.tier){ const t=+el.dataset.tier; S.settings.tier=t; save(); startSession(); renderAll(); return; }
+  if(el.dataset.mode){ S.settings.mode=el.dataset.mode; save(); flipped=false; B=null; renderAll(); return; }
+  if(el.dataset.grade){ advance(el.dataset.grade); return; }
+  if(el.id==="card"||el.id==="flipBtn"){ flip(); return; }
+  if(el.id==="pyToggle"){ S.settings.pinyin=!S.settings.pinyin; save(); renderModes(); return; }
+  if(el.id==="cramBtn"){ startSession(true); renderAll(); return; }
+  if(el.dataset.pick!==undefined&&B){ const ti=+el.dataset.pick; if(!B.picked.includes(ti)){B.picked.push(ti); renderMain();} return; }
+  if(el.dataset.unpick!==undefined&&B){ B.picked.splice(+el.dataset.unpick,1); renderMain(); return; }
+  if(el.id==="clearBtn"&&B){ B.picked=[]; renderMain(); return; }
+  if(el.id==="giveBtn"&&B){ B.picked=B.tiles.map((_,i)=>i); B.checked=false; renderMain(); return; }
+  if(el.id==="checkBtn"&&B){ B.checked=B.picked.map(i=>B.tiles[i]).join("")===B.tiles.join(""); renderMain(); if(B.checked) speak(current().zh); return; }
+  if(el.id==="nextBtn"&&B){ advance(B.checked?"easy":"again"); return; }
+});
+$("unlockAll").addEventListener("change",e=>{ S.settings.unlockAll=e.target.checked; save(); renderAll(); });
+let armTimer=null;
+$("resetBtn").addEventListener("click",e=>{
+  const b=e.currentTarget;
+  if(!b.classList.contains("arm")){ b.classList.add("arm"); b.textContent="Tap again to erase all progress"; clearTimeout(armTimer); armTimer=setTimeout(()=>{b.classList.remove("arm");b.textContent="Reset all progress";},4000); return; }
+  clearTimeout(armTimer); b.classList.remove("arm"); b.textContent="Progress reset";
+  S.cards={}; S.settings.tier=1; save(); startSession(); renderAll();
+  setTimeout(()=>b.textContent="Reset all progress",2500);
+});
+document.addEventListener("keydown",e=>{
+  if(e.target.matches("input,textarea")||e.metaKey||e.ctrlKey||e.altKey) return;
+  const k=e.key.toLowerCase();
+  if(k==="p"){ S.settings.pinyin=!S.settings.pinyin; save(); renderModes(); return; }
+  if(k==="s"&&current()){ speak(current().zh); return; }
+  if(S.settings.mode==="build"){ if((k===" "||k==="enter")&&B&&B.checked!==null){ e.preventDefault(); advance(B.checked?"easy":"again"); } return; }
+  if(k===" "||k==="enter"){ if(e.target.closest&&e.target.closest("button:not(#card)")) return; e.preventDefault(); flip(); return; }
+  if(flipped&&["1","2","3"].includes(k)){ advance(["again","hard","easy"][+k-1]); }
+});
+if(canSpeak){ try{ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{}; }catch(e){} }
+
+startSession(); renderAll();
+$("exportBtn").addEventListener("click",exportProgress);
+$("importBtn").addEventListener("click",()=>$("importFile").click());
+$("importFile").addEventListener("change",e=>{ const f=e.target.files[0]; if(f) importProgress(f); e.target.value=""; });
+if("serviceWorker" in navigator){ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{})); }
+</script>
+</body>
+</html>
